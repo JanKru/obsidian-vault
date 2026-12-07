@@ -1,4 +1,4 @@
-
+#angular #hexagonale_architektur
 > **Originalartikel:** Thomas Toledo, _Hexagonal Architecture with Angular_ (16.02.2026) [https://thomastoledo.github.io/formation/angular/typescript/javascript/training/2026/02/16/hexagonal-architecture-with-angular.html](https://thomastoledo.github.io/formation/angular/typescript/javascript/training/2026/02/16/hexagonal-architecture-with-angular.html) **Beispiel-Repository:** [https://github.com/thomastoledo/hexagonal-architecture-angular-template](https://github.com/thomastoledo/hexagonal-architecture-angular-template)
 > 
 > Die Diagramme sind in [Mermaid](https://mermaid.js.org/) geschrieben und werden z. B. in GitHub, GitLab, Azure DevOps oder VS Code (mit Mermaid-Erweiterung) direkt als Grafik angezeigt.
@@ -108,7 +108,7 @@ Analogie: Ein **Port** ist wie eine **Steckdose** (genormte Schnittstelle). 
 
 Der Autor zeigt, dass man Ports unterschiedlich fein schneiden kann:
 
-```
+```typescript
 // Feingranular: ein Port pro Operation
 export interface CreateTicketPort { create(ticket: Ticket): Promise<void>; }
 export interface GetTicketPort    { getById(id: string): Promise<Ticket | null>; }
@@ -122,7 +122,7 @@ export interface DeleteTicketPort { delete(id: string): Promise<void>; }
 
 ### 2.3 Die Schichten im Überblick
 
-```
+```mermaid
 flowchart TB
     subgraph L4["UI (Angular-Komponenten) – Input-Adapter"]
         subgraph L3["Infrastructure (HTTP, Storage, Uhrzeit, UUID) – Output-Adapter"]
@@ -1205,7 +1205,7 @@ Für eine kleine App mit wenig gemeinsamem State reicht in der Regel Variante A.
 
 ### 13.3 Wo der Store in der Architektur liegt
 
-```
+```mermaid
 flowchart LR
     C["Komponente<br/>(liest Signals, ruft Methoden)"] --> S["Signal Store<br/>(Feature-Schicht, Angular)"]
     S -->|"resource() mit Use Case als Loader"| UC["Use Case<br/>(application, reines TS)"]
@@ -1223,7 +1223,7 @@ flowchart LR
 
 ### 13.4 Beispiel: Store für eine Produktsuche
 
-```
+```typescript
 // product-search.store.ts  (Feature-Schicht)
 import {computed, effect, inject, resource} from '@angular/core';
 import {patchState, signalStore, withComputed, withHooks, withMethods, withProps, withState} from '@ngrx/signals';
@@ -1326,7 +1326,7 @@ export const ProductSearchStore = signalStore(
 
 Ohne `providedIn` ist ein Signal Store **nirgends registriert** und muss bewusst bereitgestellt werden. Das ist hilfreich, weil man so die Lebensdauer explizit festlegt.
 
-```
+```typescript
 // routes
 {
   path: 'products',
@@ -1363,7 +1363,7 @@ Laut Angular-Doku ist `httpResource` **nicht für POST, PUT oder DELETE** ged
 
 **a) Ohne Zusatzbibliothek** – eine `async`-Methode mit eigenem Status-State:
 
-```
+```typescript
 withState({saving: false, saveError: null as unknown}),
 withMethods((store, saveProduct = inject(SaveProductUseCase)) => ({
   async save(product: ProductDraft): Promise<void> {
@@ -1384,7 +1384,7 @@ withMethods((store, saveProduct = inject(SaveProductUseCase)) => ({
 
 ### 13.8 Testen
 
-```
+```typescript
 describe('ProductSearchStore', () => {
   const execute = vi.fn();
 
